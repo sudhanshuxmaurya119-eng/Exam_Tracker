@@ -5,9 +5,10 @@
 [Open the deployed website](https://sudhanshuxmaurya119-eng.github.io/Exam_Tracker/)
 
 The current student website has two options: **Find My Seat** and **Timetable**,
-with a Baymax theme and a LinkedIn footer credit for Sudhanshu. November 2026
-seat lookup and timetable search use the supplied plan data and work independently
-of the backend database. The website is hosted publicly on GitHub Pages and
+with a Baymax theme and a LinkedIn footer credit for Sudhanshu. Previous seating
+records, timetable entries, and downloadable plans have been cleared. Both pages
+show an empty state while replacement exam data is being prepared.
+The website is hosted publicly on GitHub Pages and
 requires no ChatGPT sign-in. Backend/admin deployment remains separate.
 
 Frontend changes pushed to `main` deploy automatically through
