@@ -5,9 +5,9 @@
 [Open the deployed website](https://sudhanshuxmaurya119-eng.github.io/Exam_Tracker/)
 
 The current student website has two options: **Find My Seat** and **Timetable**,
-with a Baymax theme and a LinkedIn footer credit for Sudhanshu. The timetable contains the December 2026 ESE datesheet, including backlog papers,
-with programme, semester, branch, date and subject filters. The original Excel
-datesheet is downloadable. Seating data is awaiting replacement plans.
+with a Baymax theme and a LinkedIn footer credit for Sudhanshu. The timetable contains the final December 2026 ESE PDF datesheet, including backlog
+papers, with programme, semester, branch, date and subject filters. The official PDF
+is downloadable, and each entry links to its source page. Seating data is awaiting replacement plans.
 The website is hosted publicly on GitHub Pages and
 requires no ChatGPT sign-in. Backend/admin deployment remains separate.
 

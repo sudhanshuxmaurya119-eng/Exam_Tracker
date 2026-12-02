@@ -7,9 +7,9 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 URL = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:5173/').rstrip('/') + '/'
 assert json.loads((ROOT / 'frontend/src/data/seating-plans.json').read_text()) == []
-assert not list((ROOT / 'frontend/public').rglob('*.pdf'))
-assert not list((ROOT / 'frontend/public').rglob('*.zip'))
-assert not list((ROOT / 'frontend/public').rglob('*.json'))
+assert not list((ROOT / 'frontend/public/seating-plans').rglob('*.pdf'))
+assert not list((ROOT / 'frontend/public/seating-plans').rglob('*.zip'))
+assert not list((ROOT / 'frontend/public/seating-plans').rglob('*.json'))
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel='msedge', headless=True)
