@@ -71,8 +71,8 @@ with sync_playwright() as p:
     expect(diagram).to_be_visible()
     assert diagram.locator('[data-selected="true"]').count() == 1
     expect(diagram.locator('[data-selected="true"] title')).to_have_text('Row 8, Column 1 — Your seat')
-    assert diagram.locator('rect').count() == 40
-    assert diagram.locator('rect[stroke-dasharray]').count() == 4
+    assert diagram.locator('[data-seat]').count() == 36
+    assert diagram.locator('rect[stroke-dasharray]').count() == 0
     for width in (320, 375, 768, 1440):
         page.set_viewport_size({'width': width, 'height': 950})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width

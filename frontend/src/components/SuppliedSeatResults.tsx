@@ -8,7 +8,6 @@ export const SuppliedSeatResults: React.FC<{ roll: string; seats: SuppliedSeat[]
   <section aria-labelledby="supplied-results-heading" aria-live="polite" className="space-y-4">
     <div>
       <h2 id="supplied-results-heading" className="break-words text-xl font-bold text-slate-900">{seats.length ? "Your examination seats" : "No matching seat found"}</h2>
-      <p className="mt-1 break-words text-sm text-slate-600">Roll number: <strong className="break-all">{roll}</strong> · {seats.length} allocation{seats.length !== 1 ? "s" : ""} in the supplied roomwise plans</p>
     </div>
     {!seats.length && <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-relaxed text-amber-900"><Search className="mb-2 h-5 w-5" />Check your full roll number, examination and shift. Only seats explicitly listed in the supplied PDFs are searchable. Try another examination or shift, and check that your roll number is complete.</div>}
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">{seats.map((seat, i) => {
@@ -29,7 +28,6 @@ export const SuppliedSeatResults: React.FC<{ roll: string; seats: SuppliedSeat[]
         <div className="rounded-xl bg-white p-4 text-stone-950"><dt className="text-xs font-semibold uppercase tracking-wide">Seat position</dt><dd className="mt-1 text-2xl font-extrabold sm:text-3xl">{position}</dd></div>
       </dl>
       <SeatMap seat={seat} />
-      <p className="mt-3 text-xs leading-relaxed text-slate-400">{!hasPosition ? "This plan assigns a room only. Row and column are not specified." : seat.plan.universityBatch ? "The A/B letter identifies your seat within the numbered column." : "Count rows from the top and columns from the left, excluding aisle gaps."} Confirm your allocation in the original plan.</p>
       <a href={`${assetUrl(seat.plan.url)}${seat.page ? `#page=${seat.page}` : ""}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-600 px-4 py-3 text-sm font-semibold hover:bg-slate-800"><FileDown className="h-4 w-4" /> {seat.plan.sourceSheet ? `View seating workbook · ${seat.plan.sourceSheet}` : `View room plan · page ${seat.page}`}</a>
       {consolidated && <a href={assetUrl(consolidated.url)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-rose-200 underline">View consolidated plan</a>}
     </article>})}</div>
