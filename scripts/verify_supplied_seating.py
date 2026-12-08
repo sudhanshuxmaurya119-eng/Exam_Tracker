@@ -69,6 +69,7 @@ with sync_playwright() as p:
     expect(card).to_contain_text('Row 8, Column 1')
     diagram = card.get_by_role('img', name='Seat map for H-703: row 8, column 1 highlighted', exact=True)
     expect(diagram).to_be_visible()
+    expect(diagram.get_by_role("img", name="Smart board at the front of the classroom")).to_be_visible()
     assert diagram.locator('[data-selected="true"]').count() == 1
     expect(diagram.locator('[data-selected="true"] title')).to_have_text('Row 8, Column 1 — Your seat')
     assert diagram.locator('[data-seat]').count() == 36
