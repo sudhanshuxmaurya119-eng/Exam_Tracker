@@ -77,6 +77,21 @@ with sync_playwright() as p:
     for width in (320, 375, 768, 1440):
         page.set_viewport_size({'width': width, 'height': 950})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        geometry = diagram.evaluate('''(svg) => {
+          const vb = svg.viewBox.baseVal;
+          const boxes = [...svg.querySelectorAll('[data-seat]')].map(g => {
+            const b = g.getBBox(), t = g.transform.baseVal.consolidate().matrix;
+            return {x: b.x + t.e, y: b.y + t.f, w: b.width, h: b.height};
+          });
+          return {
+            clipped: boxes.some(b => b.x < 0 || b.y < 0 || b.x + b.w > vb.width || b.y + b.h > vb.height),
+            overlap: boxes.some((a, i) => boxes.slice(i + 1).some(b =>
+              a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)),
+            faces: svg.querySelectorAll('[data-furniture] polygon').length
+          };
+        }''')
+        assert not geometry['clipped'] and not geometry['overlap'], (width, geometry)
+        assert geometry['faces'] >= 36 * 3
     page.set_viewport_size({'width': 375, 'height': 950})
     card.screenshot(path=str(ROOT / 'tmp/email-seating-sync/seat-map-mobile.png'))
     page.locator('#exam-filter').select_option('2026-12-14')
