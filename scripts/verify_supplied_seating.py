@@ -35,6 +35,7 @@ with sync_playwright() as p:
         expect(card).to_contain_text('EL201B')
         expect(card).to_contain_text('Not assigned in this plan')
         expect(card).not_to_contain_text('MSE')
+        assert card.locator('figure').count() == 0
         expect(card.get_by_role('link')).to_have_attribute('href', re.compile(rf'\.pdf#page={pdfpage}$'))
     response = page.request.get(urljoin(URL, plan['url']))
     assert response.ok
@@ -62,6 +63,21 @@ with sync_playwright() as p:
         expect(card).to_contain_text(timing)
         expect(card).to_contain_text(position)
         expect(card.get_by_role('link')).to_have_attribute('href', re.compile(r'hs109l\.xlsx$'))
+    search('202501100400326')
+    card = page.locator('article')
+    expect(card).to_contain_text('Floor 7')
+    expect(card).to_contain_text('Row 8, Column 1')
+    diagram = card.get_by_role('img', name='Seat map for H-703: row 8, column 1 highlighted', exact=True)
+    expect(diagram).to_be_visible()
+    assert diagram.locator('[data-selected="true"]').count() == 1
+    expect(diagram.locator('[data-selected="true"] title')).to_have_text('Row 8, Column 1 — Your seat')
+    assert diagram.locator('rect').count() == 40
+    assert diagram.locator('rect[stroke-dasharray]').count() == 4
+    for width in (320, 375, 768, 1440):
+        page.set_viewport_size({'width': width, 'height': 950})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+    page.set_viewport_size({'width': 375, 'height': 950})
+    card.screenshot(path=str(ROOT / 'tmp/email-seating-sync/seat-map-mobile.png'))
     page.locator('#exam-filter').select_option('2026-12-14')
     search('202501100800001')
     page.reload()

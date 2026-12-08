@@ -24,7 +24,13 @@ export interface SuppliedSeat extends Room {
   roll: string;
   row: number | null;
   column: number | null;
+  layout?: { rows: number; columns: number; positions: [number, number][] };
 }
+export const roomFloor = (room: string, statedFloor: string) => {
+  if (statedFloor) return statedFloor;
+  const match = room.match(/^[A-Z]+\s*-\s*(\d)\d{2}[A-Z]?$/i);
+  return match ? (match[1] === "0" ? "Ground floor" : `Floor ${match[1]}`) : "Not stated in this plan";
+};
 export const suppliedPlans: SuppliedPlan[] = manifest;
 export const roomwisePlans = suppliedPlans.filter(p => p.kind === "roomwise");
 export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
@@ -50,9 +56,14 @@ export async function searchSuppliedSeats(roll: string, planId?: string, shift?:
   const plans = roomwisePlans.filter(p => (!planId || p.id === planId) && (!shift || p.shift.toLowerCase() === shift.toLowerCase()) && (!date || p.date === date));
   const results = await Promise.all(plans.map(async plan => {
     const index = await getIndex(plan);
-    return index.seats.filter(seat => seat[0] === roll).map(seat => ({
-      ...index.rooms[seat[1]], plan, roll, row: seat[2], column: seat[3],
-    }));
+    return index.seats.filter(seat => seat[0] === roll).map(seat => {
+      const positions = index.seats.filter(s => s[1] === seat[1] && s[2] !== null && s[3] !== null)
+        .map(s => [s[2]!, s[3]!] as [number, number]);
+      return {
+        ...index.rooms[seat[1]], plan, roll, row: seat[2], column: seat[3],
+        layout: positions.length ? { rows: Math.max(...positions.map(p => p[0])), columns: Math.max(...positions.map(p => p[1])), positions } : undefined,
+      };
+    });
   }));
   return results.flat();
 }
