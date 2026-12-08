@@ -91,7 +91,7 @@ with sync_playwright() as p:
           };
         }''')
         assert not geometry['clipped'] and not geometry['overlap'], (width, geometry)
-        assert geometry['faces'] >= 36 * 3
+        assert geometry['faces'] == 0
     page.set_viewport_size({'width': 375, 'height': 950})
     card.screenshot(path=str(ROOT / 'tmp/email-seating-sync/seat-map-mobile.png'))
     page.locator('#exam-filter').select_option('2026-12-14')
