@@ -15,6 +15,7 @@ export interface SuppliedPlan {
   start?: string;
   end?: string;
   reportingTime?: string;
+  sourceSheet?: string;
 }
 interface Room { room: string; building: string; floor: string; page: number }
 interface SeatIndex { rooms: Room[]; seats: [string, number, number | null, number | null][] }

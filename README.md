@@ -7,7 +7,7 @@
 The current student website has two options: **Find My Seat** and **Timetable**,
 with a Baymax theme and a LinkedIn footer credit for Sudhanshu. The timetable contains the final December 2026 ESE PDF datesheet, including backlog
 papers, with programme, semester, branch, date and subject filters. The official PDF
-is downloadable, and each entry links to its source page. EL201B (ELCE) room allocations are available for 14 December 2026, evening shift. The source specifies rooms only, so no row or column is inferred.
+is downloadable, and each entry links to its source page. HS109L (CSE-AI and CSE-AIML) seat grids are available for 9 December 2026. EL201B (ELCE) room allocations are available for 14 December 2026, evening shift. The source specifies rooms only, so no row or column is inferred.
 The website is hosted publicly on GitHub Pages and
 requires no ChatGPT sign-in. Backend/admin deployment remains separate.
 

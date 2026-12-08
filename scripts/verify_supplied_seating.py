@@ -21,7 +21,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(URL)
     expect(page.locator('#roll-number-input')).to_be_enabled()
-    assert page.locator('#exam-filter option').count() == 2
+    assert page.locator('#exam-filter option').count() == 3
     def search(uid):
         page.locator('#roll-number-input').fill(uid)
         page.get_by_role('button', name='Find My Seat', exact=True).click()
@@ -53,6 +53,17 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
     page.set_viewport_size({'width': 375, 'height': 950})
     page.screenshot(path=str(ROOT / 'tmp/email-seating-sync/result-mobile.png'), full_page=True)
+    page.locator('#exam-filter').select_option('2026-12-09')
+    for uid, room, timing, position in [('202501100300001','H-303','3:30 PM – 4:20 PM','Row 1, Column 1'), ('202501100400001','H-303','12:30 PM – 1:20 PM','Row 1, Column 1'), ('2026D00411C01006','H-306','12:30 PM – 1:20 PM','Row 6, Column 1')]:
+        search(uid.lower())
+        expect(page.get_by_role('heading', name='Your examination seats')).to_be_visible()
+        card = page.locator('article')
+        expect(card).to_contain_text(room)
+        expect(card).to_contain_text(timing)
+        expect(card).to_contain_text(position)
+        expect(card.get_by_role('link')).to_have_attribute('href', re.compile(r'hs109l\.xlsx$'))
+    page.locator('#exam-filter').select_option('2026-12-14')
+    search('202501100800001')
     page.reload()
     page.route('**/seating-plans/*.json', lambda route: route.abort())
     search('202501100800001')

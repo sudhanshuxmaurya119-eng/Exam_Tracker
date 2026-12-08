@@ -27,7 +27,7 @@ export const SuppliedSeatResults: React.FC<{ roll: string; seats: SuppliedSeat[]
         <div className="rounded-xl bg-white p-4 text-stone-950"><dt className="text-xs font-semibold uppercase tracking-wide">Seat position</dt><dd className="mt-1 text-2xl font-extrabold sm:text-3xl">{position}</dd></div>
       </dl>
       <p className="mt-3 text-xs leading-relaxed text-slate-400">{!hasPosition ? "This plan assigns a room only. Row and column are not specified." : seat.plan.universityBatch ? "The A/B letter identifies your seat within the numbered column." : "Count rows from the top and columns from the left, excluding aisle gaps."} Confirm your allocation in the original plan.</p>
-      <a href={`${assetUrl(seat.plan.url)}#page=${seat.page}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-600 px-4 py-3 text-sm font-semibold hover:bg-slate-800"><FileDown className="h-4 w-4" /> View room plan · page {seat.page}</a>
+      <a href={`${assetUrl(seat.plan.url)}${seat.page ? `#page=${seat.page}` : ""}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-600 px-4 py-3 text-sm font-semibold hover:bg-slate-800"><FileDown className="h-4 w-4" /> {seat.plan.sourceSheet ? `View seating workbook · ${seat.plan.sourceSheet}` : `View room plan · page ${seat.page}`}</a>
       {consolidated && <a href={assetUrl(consolidated.url)} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-rose-200 underline">View consolidated plan</a>}
     </article>})}</div>
   </section>
