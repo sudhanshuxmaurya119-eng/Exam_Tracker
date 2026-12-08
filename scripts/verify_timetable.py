@@ -58,7 +58,7 @@ with sync_playwright() as p:
     page.reload()
     expect(page.get_by_role('status')).to_contain_text('544 exam entries')
     page.get_by_role('link', name='Find My Seat', exact=True).click()
-    expect(page.get_by_role('heading', name='No seating data available')).to_be_visible()
+    expect(page.locator('#roll-number-input')).to_be_enabled()
     assert not errors, errors
     browser.close()
 print('PASS: ESE entries, search, filters, special timings, PDF download, responsive layout and navigation')

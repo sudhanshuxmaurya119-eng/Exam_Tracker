@@ -1,35 +1,62 @@
-"""Verify the cleared seating page. Pass a local or deployed website URL."""
+"""Verify ESE room allocations, source links, filters, errors and mobile layout."""
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
+from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:5173/').rstrip('/') + '/'
-assert json.loads((ROOT / 'frontend/src/data/seating-plans.json').read_text()) == []
-assert not list((ROOT / 'frontend/public/seating-plans').rglob('*.pdf'))
-assert not list((ROOT / 'frontend/public/seating-plans').rglob('*.zip'))
-assert not list((ROOT / 'frontend/public/seating-plans').rglob('*.json'))
-
+plans = json.loads((ROOT / 'frontend/src/data/seating-plans.json').read_text())
+plan = next(p for p in plans if p['id'] == 'ese-2026-12-14-evening-el201b')
+index = json.loads((ROOT / 'frontend/public' / plan['indexUrl']).read_text())
+assert len(index['seats']) == 55
+assert all(s[2:] == [None, None] for s in index['seats'])
 with sync_playwright() as p:
     browser = p.chromium.launch(channel='msedge', headless=True)
-    page = browser.new_page()
+    page = browser.new_page(viewport={'width': 375, 'height': 950})
     errors = []
-    requests = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.on('request', lambda request: requests.append(request.url))
     page.goto(URL)
-    expect(page.get_by_role('heading', name='No seating data available')).to_be_visible()
-    expect(page.locator('#roll-number-input')).to_be_disabled()
-    expect(page.locator('#exam-filter')).to_be_disabled()
-    assert page.locator('#exam-filter option').count() == 1
-    expect(page.get_by_role('button', name='Find My Seat', exact=True)).to_be_disabled()
-    assert page.get_by_role('navigation', name='Main navigation').get_by_role('link').count() == 2
-    expect(page.locator('footer')).to_contain_text('Made By Sudhanshu')
-    assert not any('/api/v1/' in request for request in requests)
+    expect(page.locator('#roll-number-input')).to_be_enabled()
+    assert page.locator('#exam-filter option').count() == 2
+    def search(uid):
+        page.locator('#roll-number-input').fill(uid)
+        page.get_by_role('button', name='Find My Seat', exact=True).click()
+    for uid, room, pdfpage in [('202501100800001','C-111',1), ('202501100800024','C-111',1), ('202501100800027','C-214',1), ('202501100800066','C-214',2)]:
+        search(uid)
+        expect(page.get_by_role('heading', name='Your examination seats')).to_be_visible()
+        card = page.locator('article')
+        expect(card).to_contain_text(room)
+        expect(card).to_contain_text('1:30 PM – 4:30 PM IST · ESE')
+        expect(card).to_contain_text('Reporting time: 1:00 PM IST')
+        expect(card).to_contain_text('EL201B')
+        expect(card).to_contain_text('Not assigned in this plan')
+        expect(card).not_to_contain_text('MSE')
+        expect(card.get_by_role('link')).to_have_attribute('href', re.compile(rf'\.pdf#page={pdfpage}$'))
+    response = page.request.get(urljoin(URL, plan['url']))
+    assert response.ok
+    assert hashlib.sha256(response.body()).digest() == hashlib.sha256((ROOT / 'frontend/public' / plan['url']).read_bytes()).digest()
+    search('202501100800017')
+    expect(page.get_by_role('heading', name='No matching seat found')).to_be_visible()
+    page.locator('#shift-filter').select_option('Morning')
+    search('202501100800001')
+    expect(page.get_by_role('heading', name='No matching seat found')).to_be_visible()
+    page.locator('#shift-filter').select_option('Evening')
+    page.locator('#exam-filter').select_option('2026-12-14')
+    search(' 202501100800001 ')
+    expect(page.get_by_role('heading', name='Your examination seats')).to_be_visible()
     for width in (320, 375, 768, 1440):
         page.set_viewport_size({'width': width, 'height': 950})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+    page.set_viewport_size({'width': 375, 'height': 950})
+    page.screenshot(path=str(ROOT / 'tmp/email-seating-sync/result-mobile.png'), full_page=True)
+    page.reload()
+    page.route('**/seating-plans/*.json', lambda route: route.abort())
+    search('202501100800001')
+    expect(page.get_by_text('The seating plans could not be loaded. Please try again.', exact=True)).to_be_visible()
     assert not errors, errors
     browser.close()
-print('PASS: records and documents removed, lookup disabled, date list empty, navigation and responsive layout verified')
+print('PASS: 55 explicit room assignments, unsorted IDs, venue boundary, source pages, timings, no match, filters, errors and responsive UI')

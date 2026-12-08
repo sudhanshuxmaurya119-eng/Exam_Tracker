@@ -10,14 +10,19 @@ export interface SuppliedPlan {
   indexUrl?: string;
   seatCount?: number;
   universityBatch?: boolean;
+  exam?: string;
+  subject?: string;
+  start?: string;
+  end?: string;
+  reportingTime?: string;
 }
 interface Room { room: string; building: string; floor: string; page: number }
-interface SeatIndex { rooms: Room[]; seats: [string, number, number, number][] }
+interface SeatIndex { rooms: Room[]; seats: [string, number, number | null, number | null][] }
 export interface SuppliedSeat extends Room {
   plan: SuppliedPlan;
   roll: string;
-  row: number;
-  column: number;
+  row: number | null;
+  column: number | null;
 }
 export const suppliedPlans: SuppliedPlan[] = manifest;
 export const roomwisePlans = suppliedPlans.filter(p => p.kind === "roomwise");
@@ -25,7 +30,7 @@ export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 export const planDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
   day: "numeric", month: "short", year: "numeric",
 });
-export const planTime = (shift: string) => shift === "Morning" ? "10:00 AM – 12:00 PM" : "1:30 PM – 3:30 PM";
+export const planTime = (plan: SuppliedPlan) => plan.start && plan.end ? `${plan.start} – ${plan.end}` : "Time not stated in this plan";
 const indexes = new Map<string, Promise<SeatIndex>>();
 
 async function getIndex(plan: SuppliedPlan): Promise<SeatIndex> {

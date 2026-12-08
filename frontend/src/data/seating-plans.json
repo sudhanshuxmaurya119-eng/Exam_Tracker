@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "ese-2026-12-14-evening-el201b",
+    "date": "2026-12-14",
+    "shift": "Evening",
+    "kind": "roomwise",
+    "url": "seating-plans/ese-2026-12-14-evening-el201b.pdf",
+    "pages": 2,
+    "indexUrl": "seating-plans/ese-2026-12-14-evening-el201b.json",
+    "seatCount": 55,
+    "exam": "ESE",
+    "subject": "EL201B \u00b7 Advance Data Structures and Applications \u00b7 ELCE",
+    "start": "1:30 PM",
+    "end": "4:30 PM",
+    "reportingTime": "1:00 PM"
+  }
+]
