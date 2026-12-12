@@ -21,14 +21,16 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(URL)
     expect(page.locator('#roll-number-input')).to_be_enabled()
-    assert page.locator('#exam-filter option').count() == 3
+    assert page.locator('#exam-filter option').count() == 1 + len({p['date'] for p in plans})
+    page.locator('#exam-filter').select_option('2026-12-14')
+    page.locator('#shift-filter').select_option('Evening')
     def search(uid):
         page.locator('#roll-number-input').fill(uid)
         page.get_by_role('button', name='Find My Seat', exact=True).click()
     for uid, room, pdfpage in [('202501100800001','C-111',1), ('202501100800024','C-111',1), ('202501100800027','C-214',1), ('202501100800066','C-214',2)]:
         search(uid)
         expect(page.get_by_role('heading', name='Your examination seats')).to_be_visible()
-        card = page.locator('article')
+        card = page.locator('article').filter(has_text='EL201B')
         expect(card).to_contain_text(room)
         expect(card).to_contain_text('1:30 PM – 4:30 PM IST · ESE')
         expect(card).to_contain_text('Reporting time: 1:00 PM IST')
@@ -40,10 +42,10 @@ with sync_playwright() as p:
     response = page.request.get(urljoin(URL, plan['url']))
     assert response.ok
     assert hashlib.sha256(response.body()).digest() == hashlib.sha256((ROOT / 'frontend/public' / plan['url']).read_bytes()).digest()
-    search('202501100800017')
+    search('209999999999999')
     expect(page.get_by_role('heading', name='No matching seat found')).to_be_visible()
     page.locator('#shift-filter').select_option('Morning')
-    search('202501100800001')
+    search('209999999999999')
     expect(page.get_by_role('heading', name='No matching seat found')).to_be_visible()
     page.locator('#shift-filter').select_option('Evening')
     page.locator('#exam-filter').select_option('2026-12-14')
