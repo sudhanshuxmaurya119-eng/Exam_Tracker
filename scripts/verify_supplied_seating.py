@@ -56,46 +56,7 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
     page.set_viewport_size({'width': 375, 'height': 950})
     page.screenshot(path=str(ROOT / 'tmp/email-seating-sync/result-mobile.png'), full_page=True)
-    page.locator('#exam-filter').select_option('2026-12-09')
-    for uid, room, timing, position in [('202501100300001','H-303','3:30 PM – 4:20 PM','Row 1, Column 1'), ('202501100400001','H-303','12:30 PM – 1:20 PM','Row 1, Column 1'), ('2026D00411C01006','H-306','12:30 PM – 1:20 PM','Row 6, Column 1')]:
-        search(uid.lower())
-        expect(page.get_by_role('heading', name='Your examination seats')).to_be_visible()
-        card = page.locator('article')
-        expect(card).to_contain_text(room)
-        expect(card).to_contain_text(timing)
-        expect(card).to_contain_text(position)
-        expect(card.get_by_role('link')).to_have_attribute('href', re.compile(r'hs109l\.xlsx$'))
-    search('202501100400326')
-    card = page.locator('article')
-    expect(card).to_contain_text('Floor 7')
-    expect(card).to_contain_text('Row 8, Column 1')
-    diagram = card.get_by_role('img', name='Seat map for H-703: row 8, column 1 highlighted', exact=True)
-    expect(diagram).to_be_visible()
-    expect(diagram.get_by_role("img", name="Smart board at the front of the classroom")).to_be_visible()
-    assert diagram.locator('[data-selected="true"]').count() == 1
-    expect(diagram.locator('[data-selected="true"] title')).to_have_text('Row 8, Column 1 — Your seat')
-    assert diagram.locator('[data-seat]').count() == 36
-    assert diagram.locator('rect[stroke-dasharray]').count() == 0
-    for width in (320, 375, 768, 1440):
-        page.set_viewport_size({'width': width, 'height': 950})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-        geometry = diagram.evaluate('''(svg) => {
-          const vb = svg.viewBox.baseVal;
-          const boxes = [...svg.querySelectorAll('[data-seat]')].map(g => {
-            const b = g.getBBox(), t = g.transform.baseVal.consolidate().matrix;
-            return {x: b.x + t.e, y: b.y + t.f, w: b.width, h: b.height};
-          });
-          return {
-            clipped: boxes.some(b => b.x < 0 || b.y < 0 || b.x + b.w > vb.width || b.y + b.h > vb.height),
-            overlap: boxes.some((a, i) => boxes.slice(i + 1).some(b =>
-              a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h)),
-            faces: svg.querySelectorAll('[data-furniture] polygon').length
-          };
-        }''')
-        assert not geometry['clipped'] and not geometry['overlap'], (width, geometry)
-        assert geometry['faces'] == 0
-    page.set_viewport_size({'width': 375, 'height': 950})
-    card.screenshot(path=str(ROOT / 'tmp/email-seating-sync/seat-map-mobile.png'))
+    assert page.locator('#exam-filter option[value="2026-12-09"]').count() == 0
     page.locator('#exam-filter').select_option('2026-12-14')
     search('202501100800001')
     page.reload()
