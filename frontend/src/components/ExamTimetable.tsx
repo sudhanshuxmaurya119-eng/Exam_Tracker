@@ -20,7 +20,12 @@ interface TimetableEntry {
   note?: string;
 }
 
-const timetable: TimetableEntry[] = entries;
+const timeMinutes = (value: string) => {
+  const time = value.match(/(\d{1,2}):(\d{2})\s*([AP]M)/i);
+  return time ? (Number(time[1]) % 12 + (time[3].toUpperCase() === "PM" ? 12 : 0)) * 60 + Number(time[2]) : 1440;
+};
+const timetable: TimetableEntry[] = [...entries].sort((a, b) =>
+  a.date.localeCompare(b.date) || timeMinutes(a.start) - timeMinutes(b.start) || a.subject.localeCompare(b.subject));
 
 const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 const dateLabel = (value: string) => new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", {
