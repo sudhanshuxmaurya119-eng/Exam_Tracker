@@ -31,7 +31,12 @@ export const roomFloor = (room: string, statedFloor: string) => {
   const match = room.match(/^[A-Z]+\s*-\s*(\d)\d{2}[A-Z]?$/i);
   return match ? (match[1] === "0" ? "Ground floor" : `Floor ${match[1]}`) : "Not stated in this plan";
 };
-export const suppliedPlans: SuppliedPlan[] = manifest;
+const startMinutes = (plan: SuppliedPlan) => {
+  const time = plan.start?.match(/(\d{1,2}):(\d{2})\s*([AP]M)/i);
+  return time ? (Number(time[1]) % 12 + (time[3].toUpperCase() === "PM" ? 12 : 0)) * 60 + Number(time[2]) : 1440;
+};
+export const suppliedPlans: SuppliedPlan[] = [...manifest].sort((a, b) =>
+  a.date.localeCompare(b.date) || startMinutes(a) - startMinutes(b) || a.id.localeCompare(b.id));
 export const roomwisePlans = suppliedPlans.filter(p => p.kind === "roomwise");
 export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}${path}`;
 export const planDate = (date: string) => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
