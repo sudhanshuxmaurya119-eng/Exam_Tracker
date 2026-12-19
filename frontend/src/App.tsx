@@ -1,7 +1,8 @@
 import React from "react";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
-import { Snowfall, useSnowfall } from "./components/Snowfall";
+import { Snowfall } from "./components/Snowfall";
+import { ChristmasThemeProvider, ChristmasScene, useChristmasTheme } from "./components/ChristmasTheme";
 import { Navbar } from "./components/Navbar";
 import { StudentPortal } from "./pages/StudentPortal";
 import { AdminLogin } from "./pages/AdminLogin";
@@ -10,14 +11,14 @@ import { Timetable } from "./pages/Timetable";
 
 const Router = import.meta.env.VITE_GITHUB_PAGES === "true" ? HashRouter : BrowserRouter;
 
-export const App: React.FC = () => {
-  const snow = useSnowfall();
+const ThemedApp: React.FC = () => {
+  const snow = useChristmasTheme();
   return (
     <AuthProvider>
       <Router>
         <div className="app-shell min-h-screen flex flex-col">
           <Snowfall enabled={snow.enabled} />
-          <Navbar snowfall={snow.enabled} onToggleSnowfall={snow.toggle} reducedMotion={snow.reduced} />
+          <Navbar />
           <div className="flex-1">
             <Routes>
               <Route path="/" element={<StudentPortal />} />
@@ -28,6 +29,7 @@ export const App: React.FC = () => {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>
+          <ChristmasScene />
           <footer className="flex items-center justify-center gap-1 border-t border-stone-200 bg-white/90 px-4 py-6 text-sm text-stone-600">
             <span>Made By</span>{" "}
             <a
@@ -47,4 +49,5 @@ export const App: React.FC = () => {
   );
 };
 
+export const App: React.FC = () => <ChristmasThemeProvider><ThemedApp /></ChristmasThemeProvider>;
 export default App;

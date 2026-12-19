@@ -1,22 +1,4 @@
-import React, { useEffect, useState } from "react";
-
-export function useSnowfall() {
-  const [enabled, setEnabled] = useState(() => {
-    try { return localStorage.getItem("exam-snowfall") !== "off"; } catch { return true; }
-  });
-  const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return { enabled: enabled && !reduced, reduced, toggle: () => setEnabled(value => {
-    const next = !value;
-    try { localStorage.setItem("exam-snowfall", next ? "on" : "off"); } catch { /* Storage may be unavailable. */ }
-    return next;
-  }) };
-}
+import React, { useState } from "react";
 
 export const Snowfall: React.FC<{ enabled: boolean }> = ({ enabled }) => {
   const [flakes] = useState(() => Array.from({ length: 36 }, (_, id) => ({
