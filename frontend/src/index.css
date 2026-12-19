@@ -94,3 +94,11 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
+
+.snowfall { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; opacity: 0; transition: opacity .4s ease; }
+.snowfall-on { opacity: 1; }
+.snowfall span { position: absolute; top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px 1px #64748b55; filter: blur(.35px); opacity: var(--snow-opacity); animation: snowfall-fall linear infinite; animation-play-state: paused; }
+.snowfall-on span { animation-play-state: running; }
+@keyframes snowfall-fall { from { transform: translate3d(0, -10px, 0); } to { transform: translate3d(var(--snow-drift), calc(100vh + 20px), 0); } }
+@media (max-width: 639px) { .snowfall span:nth-child(n+23) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .snowfall { display: none; } .snowfall span { animation: none; } }

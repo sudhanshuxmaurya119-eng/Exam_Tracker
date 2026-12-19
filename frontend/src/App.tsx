@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { Snowfall, useSnowfall } from "./components/Snowfall";
 import { Navbar } from "./components/Navbar";
 import { StudentPortal } from "./pages/StudentPortal";
 import { AdminLogin } from "./pages/AdminLogin";
@@ -10,11 +11,13 @@ import { Timetable } from "./pages/Timetable";
 const Router = import.meta.env.VITE_GITHUB_PAGES === "true" ? HashRouter : BrowserRouter;
 
 export const App: React.FC = () => {
+  const snow = useSnowfall();
   return (
     <AuthProvider>
       <Router>
         <div className="app-shell min-h-screen flex flex-col">
-          <Navbar />
+          <Snowfall enabled={snow.enabled} />
+          <Navbar snowfall={snow.enabled} onToggleSnowfall={snow.toggle} reducedMotion={snow.reduced} />
           <div className="flex-1">
             <Routes>
               <Route path="/" element={<StudentPortal />} />
