@@ -100,7 +100,7 @@
 .snowfall span { position: absolute; top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 2px 1px #64748b55; filter: blur(.35px); opacity: var(--snow-opacity); animation: snowfall-fall linear infinite; animation-play-state: paused; }
 .snowfall-on span { animation-play-state: running; }
 @keyframes snowfall-fall { from { transform: translate3d(0, -10px, 0); } to { transform: translate3d(var(--snow-drift), calc(100vh + 20px), 0); } }
-@media (max-width: 639px) { .snowfall span:nth-child(n+23) { display: none; } }
+@media (max-width: 639px) { .snowfall span:nth-child(n+61) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .snowfall { display: none; } .snowfall span { animation: none; } }
 
 .christmas-lights { height: 25px; width: 100%; pointer-events: none; overflow: hidden; }
@@ -115,3 +115,21 @@
 @keyframes santa-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes deer-sway { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg) translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .christmas-bulb, .christmas-santa, .christmas-reindeer { animation: none; } .christmas-toggle:hover { transform: none; } }
+
+/* Fine, layered snow with a gentle wind path across the viewport. */
+.snowfall span {
+  top: -5px;
+  box-shadow: 0 0 1.5px 0.5px #64748b55;
+  filter: none;
+  animation-name: snow-drift;
+  will-change: transform;
+}
+@keyframes snow-drift {
+  0% { transform: translate3d(0, -5px, 0); }
+  33% { transform: translate3d(var(--snow-sway), 34vh, 0); }
+  66% { transform: translate3d(var(--snow-drift), 68vh, 0); }
+  100% { transform: translate3d(calc(var(--snow-drift) + var(--snow-sway)), calc(100vh + 10px), 0); }
+}
+@media (max-width: 639px) { .snowfall span:nth-child(n+61) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .snowfall span { will-change: auto; } }
+
