@@ -22,7 +22,7 @@ export const SuppliedSeatResults: React.FC<{ roll: string; seats: SuppliedSeat[]
       {seat.plan.subject && <p className="mt-2 text-sm font-semibold text-white">{seat.plan.subject}</p>}
       {seat.plan.reportingTime && <p className="mt-2 text-sm text-rose-200">Reporting time: {seat.plan.reportingTime} IST</p>}
       <dl className="mt-5 space-y-4">
-        <div className="flex items-center gap-3"><Building2 className="h-5 w-5 shrink-0 text-rose-300" /><div><dt className="text-xs text-slate-400">Building</dt><dd className="text-lg font-bold">Block {seat.building}</dd></div></div>
+        <div className="flex items-center gap-3"><Building2 className="h-5 w-5 shrink-0 text-rose-300" /><div><dt className="text-xs text-slate-400">Building</dt><dd className="text-lg font-bold">{seat.building ? `Block ${seat.building}` : "Not stated in this plan"}</dd></div></div>
         <div className="flex items-center gap-3"><Layers className="h-5 w-5 shrink-0 text-rose-300" /><div><dt className="text-xs text-slate-400">Floor</dt><dd className="text-lg font-bold">{roomFloor(seat.room, seat.floor)}</dd></div></div>
         <div className="flex items-center gap-3"><DoorOpen className="h-5 w-5 shrink-0 text-rose-300" /><div><dt className="text-xs text-slate-400">Room</dt><dd className="text-2xl font-bold">{seat.room}</dd></div></div>
         <div className="rounded-xl bg-white p-4 text-stone-950"><dt className="text-xs font-semibold uppercase tracking-wide">Seat position</dt><dd className="mt-1 text-2xl font-extrabold sm:text-3xl">{position}</dd></div>
